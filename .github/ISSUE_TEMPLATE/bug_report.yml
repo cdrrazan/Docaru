@@ -1,0 +1,44 @@
+name: Something is broken
+description: The application misbehaved
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not paste real document numbers, scans, or anybody's personal
+        details into a public issue. A security problem goes through the private
+        advisory link instead, not here.
+  - type: textarea
+    id: did
+    attributes:
+      label: What you did
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Hosted
+        - Self-hosted (Docker Compose)
+        - Self-hosted (other)
+        - Local development
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser, if it matters
+      description: The vault encrypts in the browser, so for anything touching uploads or unlocking it usually does.

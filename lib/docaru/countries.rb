@@ -272,24 +272,34 @@ module Docaru
       "ZW" => [ "ZWE", "Zimbabwe" ]
     }.freeze
 
+    # alpha-2 => English name, article included.
     NAMES = ISO.transform_values(&:last).freeze
 
+    # alpha-3 => alpha-2, for reading the MRZ.
     ALPHA3 = ISO.to_h { |code, (alpha3, _name)| [ alpha3, code ] }.freeze
 
     # Unknown codes fall back to the code itself rather than raising: a rule for
     # a country nobody has added a name for should still render.
+    #
+    # @param code [#to_s] alpha-2 code, any case
+    # @return [String] e.g. +"the United Kingdom"+, or +code.to_s+ when unknown
     def self.name(code) = NAMES.fetch(code.to_s.upcase, code.to_s)
 
     # Heading form: drops the leading article so "the United Kingdom" reads as
     # "United Kingdom" in a list or a chip. Deliberately does not call capitalize
     # — the names are already correctly cased, and capitalize would downcase the
     # rest of the string, turning "United Kingdom" into "United kingdom".
+    #
+    # @param code [#to_s] alpha-2 code, any case
+    # @return [String] e.g. +"United Kingdom"+
     def self.title(code) = name(code).delete_prefix("the ")
 
     # Every code, ordered the way somebody reading a list of 249 of them expects.
     # Sorted on the title so the article does not bury half the list under T, and
     # with accents stripped for the comparison only — a plain sort puts Côte
     # d'Ivoire and Åland after Zimbabwe, which is where nobody will look.
+    #
+    # @return [Array<String>] every alpha-2 code, ordered by accent-stripped {.title}
     def self.all
       ISO.keys.sort_by { |code| title(code).unicode_normalize(:nfd).gsub(/\p{Mn}/, "") }
     end
@@ -298,6 +308,9 @@ module Docaru
     # codes that are not countries at all — stateless, refugee, United Nations —
     # and inventing an issuing country for one of those is worse than leaving the
     # field for a person to fill in.
+    #
+    # @param code [#to_s] alpha-3 code, any case
+    # @return [String, nil] the alpha-2 code, or nil outside ISO 3166-1
     def self.from_alpha3(code) = ALPHA3[code.to_s.upcase]
   end
 end

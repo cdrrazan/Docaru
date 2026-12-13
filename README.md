@@ -170,6 +170,9 @@ product.
 Back up **both** volumes: `docaru-db` holds the deadlines, `docaru-storage` holds the encrypted
 attachments, and neither is much use without the other.
 
+Every environment variable is in [`docs/CONFIGURATION.md`](docs/CONFIGURATION.md); backups and
+upgrades are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
 > [!NOTE]
 > The image is built and exercised: both containers healthy, all 21 playbooks resolving, the nightly
 > reminder job running clean against MySQL, and Solid Queue's supervisor up inside Puma. It has not
@@ -392,6 +395,7 @@ whole thing rests on.
 | [`web/`](web/) | The Rails 8 application — [its own README](web/README.md) |
 | [`marketing/`](marketing/) | The static shopfront at `docaru.com` — [its own README](marketing/README.md) |
 | [`renewal-vault-spec.md`](renewal-vault-spec.md) | The product spec the code comments cite by section |
+| [`docs/`](docs/) | [Architecture](docs/ARCHITECTURE.md), [configuration](docs/CONFIGURATION.md) (every environment variable) and [deployment](docs/DEPLOYMENT.md) |
 
 `rules/` sits at the top of the repository rather than inside `web/` because it is the one part of
 this that is published. Somebody correcting a renewal fee should never have to learn that a Rails

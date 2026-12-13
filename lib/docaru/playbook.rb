@@ -11,27 +11,42 @@ module Docaru
   # acquisition channel that compounds, and a page a crawler cannot read does not
   # exist. Every fact on the page is in the HTML the server sends.
   class Playbook
+    # @!attribute [r] resolved
+    #   @return [Rule::Resolved] the rule and context this page describes
+    # @!attribute [r] repo_url
+    #   @return [String] the dataset repository's web URL, for "correct this page" links
     attr_reader :resolved, :repo_url
 
+    # @param resolved [Rule::Resolved]
+    # @param repo_url [String] repository URL without a trailing slash
     def initialize(resolved, repo_url:)
       @resolved = resolved
       @repo_url = repo_url
     end
 
+    # @return [Rule] the base rule
     def rule = resolved.rule
+    # @return [Timeline]
     def timeline = resolved.timeline
 
+    # @param code [String] ISO 3166-1 alpha-2 code
+    # @return [String] the reader's phrasing, via {Countries.name}
     def self.country_name(code) = Countries.name(code)
 
+    # @return [String] +"inside Nepal"+ at home, +"from the United Kingdom"+ abroad
     def place
       resolved.domestic? ? "inside #{self.class.country_name(rule.country_code)}" : "from #{self.class.country_name(resolved.context)}"
     end
 
     # Phrased to match how the question is actually typed into a search box:
     # "Nepali e-Passport renewal from the United Kingdom".
+    #
+    # @return [String]
     def heading = "#{rule.title} renewal #{place}"
 
     # The query this page is trying to be the answer to.
+    #
+    # @return [String] used for both the meta description and the lede
     def description
       if timeline.feasible?
         "How long #{rule.title} renewal takes #{place}, what it costs, what you need, " \
@@ -42,17 +57,31 @@ module Docaru
       end
     end
 
+    # Output path relative to the site root, without +index.html+.
+    #
+    # @return [String] e.g. +"np/passport"+ or +"np/passport/from-gb"+
     def path
       base = File.join(rule.country_code.downcase, rule.document_kind.tr("_", "-"))
       resolved.domestic? ? base : File.join(base, "from-#{resolved.context.downcase}")
     end
 
+    # @return [String] the rule file's URL on +main+ in {#repo_url}
     def source_file
       "#{repo_url}/blob/main/#{rule.path.to_s.sub(%r{\A.*?/rules/}, "rules/")}"
     end
 
+    # @param text [#to_s]
+    # @return [String] HTML-escaped
     def e(text) = CGI.escapeHTML(text.to_s)
 
+    # The complete page.
+    #
+    # @return [String] a standalone HTML document; asset links are relative to {#path}
+    # @example Write one page, as bin/build does
+    #   resolved = Docaru::Dataset.load.playbooks.first
+    #   page = Docaru::Playbook.new(resolved, repo_url: REPO_URL)
+    #   FileUtils.mkdir_p(File.join(out, page.path))
+    #   File.write(File.join(out, page.path, "index.html"), page.render)
     def render
       root = "../" * (path.count("/") + 1)
       <<~HTML

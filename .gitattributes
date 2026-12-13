@@ -1,0 +1,18 @@
+# Normalise line endings in the repository. A rule file edited on Windows must
+# diff cleanly against one edited anywhere else, or a one-line date correction
+# shows up as a whole-file rewrite in review.
+* text=auto eol=lf
+
+# Binary assets, so git never tries to normalise or diff them.
+*.woff2 binary
+*.woff binary
+*.png binary
+*.jpg binary
+*.ico binary
+
+# Lockfiles are generated; collapse them in GitHub diffs.
+marketing/package-lock.json linguist-generated
+web/Gemfile.lock linguist-generated
+
+# Vendored JavaScript pinned by importmap.
+web/vendor/** linguist-vendored

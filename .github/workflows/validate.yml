@@ -2,7 +2,7 @@ name: Validate rules
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
   # Rules go stale on their own, without anyone touching the repository. The
   # weekly run is what turns "we should re-check these" into something that

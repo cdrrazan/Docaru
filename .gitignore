@@ -13,5 +13,12 @@
 .DS_Store
 *.swp
 
-# Self-hosting secrets.
+# Self-hosting secrets. Every variant, so a `.env.production` copied for a
+# second instance cannot be committed by accident; the example is the one
+# file meant to be shared.
 .env
+.env.*
+!.env.example
+
+# Personal, uncommitted Claude Code overrides.
+CLAUDE.local.md
