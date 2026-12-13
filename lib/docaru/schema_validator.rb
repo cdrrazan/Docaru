@@ -17,10 +17,14 @@ module Docaru
   # path, and it is deliberately strict — unknown keywords are ignored, but every
   # keyword it does implement is enforced.
   class SchemaValidator
+    # One validation failure: a JSON-pointer-style +path+ into the data and a
+    # human-readable +message+.
     Error = Struct.new(:path, :message) do
+      # @return [String] +"path: message"+, with +(root)+ for an empty path
       def to_s = "#{path.empty? ? "(root)" : path}: #{message}"
     end
 
+    # @param schema [Hash{String => Object}] the parsed root schema; +$ref+s resolve against it
     def initialize(schema)
       @root = schema
     end
@@ -28,11 +32,22 @@ module Docaru
     # Read as UTF-8 explicitly. The schema's prose contains punctuation outside
     # ASCII, and Ruby's default external encoding depends on the caller's locale
     # — which on a bare CI container is often US-ASCII.
+    #
+    # @param path [String] path to a JSON Schema file
+    # @return [SchemaValidator]
+    # @raise [JSON::ParserError] when the file is not valid JSON
+    # @raise [SystemCallError] when the file cannot be read
     def self.from_file(path)
       new(JSON.parse(File.read(path, encoding: "UTF-8")))
     end
 
     # Returns an array of Error. Empty means valid.
+    #
+    # @param data [Object] a parsed document, e.g. {Rule#data}
+    # @return [Array<Error>]
+    # @example
+    #   validator = Docaru::SchemaValidator.from_file("schema/renewal-rule.schema.json")
+    #   validator.validate(Docaru::Rule.load("rules/np/passport.yml").data) # => []
     def validate(data)
       @errors = []
       check(data, @root, "")
