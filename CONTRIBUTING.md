@@ -97,3 +97,69 @@ November". Leaving it off produces a start date that is confidently too late.
 
 Open an issue saying which page is wrong, what it should say, and where you saw that. That is a
 completely legitimate contribution, and it is how most corrections start.
+
+---
+
+# Contributing code
+
+Rules are most of what this repository needs. Code is welcome too, under a few constraints that are
+the point of the project rather than style preferences.
+
+## Where things live
+
+| Path | What | Toolchain |
+|---|---|---|
+| `rules/`, `schema/`, `lib/`, `bin/`, `test/` | The dataset and its validator | Ruby 3.4.10+ standard library. **No gems, no Bundler** — never add a dependency here. |
+| `web/` | The Rails application | Bundler, MySQL 8.0+ / MariaDB 10.6+. Setup in [`web/README.md`](web/README.md). |
+| `marketing/` | The static site | Node (version in `marketing/.nvmrc`). Static HTML only. |
+
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) is the map; [`CLAUDE.md`](CLAUDE.md) has the reasoning
+behind the decisions a change is most likely to collide with.
+
+## Running the checks
+
+```sh
+# Dataset, from the repository root
+ruby test/schema_test.rb
+ruby bin/validate
+
+# Application, from web/
+bin/rails test        # Minitest with fixtures — this app does not use RSpec
+bin/rubocop           # rubocop-rails-omakase, unmodified; bin/rubocop -a for safe autocorrect
+bin/brakeman --no-pager
+bin/ci                # everything CI runs
+
+# Marketing site, from marketing/
+npm ci && npm run build
+```
+
+## Branches and commits
+
+- Branch from `develop` and open the pull request against `develop`. `main` is what is released.
+- Branch names: `type/short-description`, e.g. `fix/playbook-canonical-url`.
+- [Conventional Commits](https://www.conventionalcommits.org): `feat:`, `fix:`, `docs:`, `refactor:`,
+  `test:`, `chore:`, `build:`, `ci:`, `style:`, `perf:`. One concern per commit.
+- Add a line under `Unreleased` in [`CHANGELOG.md`](CHANGELOG.md) for anything a user would notice.
+
+## Code style
+
+- Ruby naming as usual: `snake_case` methods and files, `CamelCase` classes, `SCREAMING_SNAKE_CASE`
+  constants, `?` for predicates, `!` for dangerous methods. Stimulus controllers are `kebab-case` in
+  markup (`vault_controller.js` → `data-controller="vault"`).
+- Public methods in `lib/docaru/` carry YARD tags.
+- Comments explain *why*, often at length, and cite the spec by section. Match that; do not strip them.
+
+## Things a pull request will be turned back for
+
+- Server-side decryption, thumbnailing, resizing, or storing filenames of scans.
+- A cap on the number of documents. Plans limit bytes, never documents.
+- Gating reminders or playbooks behind a plan or billing state.
+- Anything that makes a self-hosted instance depend on a hosted service.
+- Anchoring a date to `processing.typical` or to the expiry date instead of `worst_case`.
+- JavaScript in the marketing site's output.
+
+## Supporting the project
+
+If Docaru is useful to you and you would rather give money than time, the Sponsor button on the
+repository funds the recurring work nobody volunteers for: re-reading every rule against the issuing
+authority each year.
