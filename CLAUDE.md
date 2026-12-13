@@ -2,6 +2,23 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+Built to Rajan's repo standard (`~/.claude/templates/CLAUDE.md`), merged with the repo-specific guidance
+below. Where they disagree, **this repo wins**: most visibly, tests here are Minitest, not RSpec.
+Personal, uncommitted overrides go in `CLAUDE.local.md` (gitignored).
+
+## Project
+
+- **Name:** Docaru
+- **What it is:** a self-hosted, browser-encrypted vault for a household's documents, which also knows
+  when the ones with deadlines need renewing
+- **Repo:** `cdrrazan/Docaru` · **Visibility:** public
+- **Stack:** Ruby 3.4.10 · Rails 8.1 · Hotwire (Turbo + Stimulus, importmap) · MySQL 8.4 ·
+  Solid Queue/Cache/Cable · Astro 7 (marketing) · Docker Compose
+- **Live:** https://docaru.hubaru.com
+- **Author:** Rajan Bhattarai (@cdrrazan) · github@rajan.dev
+- **Tickets:** GitHub issues
+- **Deeper docs:** `docs/ARCHITECTURE.md`, `docs/CONFIGURATION.md`, `docs/DEPLOYMENT.md`
+
 ## What this is, in one paragraph
 
 **A self-hosted, browser-encrypted vault for a household's documents, which also knows when the ones
@@ -222,3 +239,54 @@ Authorisation is by scoping: `Authentication#household` establishes the scope on
   audit. Runs with `working-directory: web`.
 - `.github/workflows/pages.yml` — `workflow_dispatch` only until GitHub Pages is enabled; left off rather
   than left failing.
+
+## How to work in this repo
+
+1. **Tests first.** Minitest with fixtures in `web/test/`; `test/schema_test.rb` for the dataset. No
+   feature or fix lands without a test.
+2. **Before finishing any task:** tests pass, `bin/rubocop` is clean, and docs are updated (README,
+   `docs/`, CHANGELOG `Unreleased`, `.env.example`) if behaviour, config or commands changed.
+3. **Commit only when Rajan asks**, then atomically, one concern per commit, Conventional Commits:
+   `feat:` `fix:` `refactor:` `test:` `docs:` `style:` `chore:` `build:` `ci:` `perf:`.
+   "Don't commit" / "I'll commit" / "review only" → leave changes unstaged and hand back suggested messages.
+4. **Branches:** base is `develop` (feature → `develop` → `main`). Never commit directly to `develop` or
+   `main` unless Rajan says "commit to main". Branch names `type/TICKET-desc` or `type/desc`. Push and
+   PRs need Rajan's OK; never force-push, never merge a PR.
+5. **Ask before:** adding a dependency (never one in the dataset plane), a destructive schema change,
+   changing routes/env var names/`document_kind`, or any architectural change.
+6. **Don't guess.** Never invent URLs, version history, renewal figures or features in docs.
+
+## Code standards
+
+- Ruby naming: `snake_case` methods/files · `CamelCase` classes · `SCREAMING_SNAKE_CASE` constants ·
+  `?` predicates · `!` dangerous methods · paths match constants (Zeitwerk).
+- Rails: RESTful actions, plural controllers, singular models, `*Job` / `*Mailer` suffixes. Stimulus
+  controllers are `kebab-case` in markup.
+- YARD tags on public methods in `lib/docaru/`; comments explain *why* (see "Conventions worth respecting").
+- Records are found through `Authentication#household`. Jobs are idempotent and safe to retry.
+  Migrations are reversible. Secrets come from ENV, each listed in `.env.example` and `docs/CONFIGURATION.md`.
+
+## Required repo files
+
+All present; keep them accurate: `README.md`, `LICENSE` (CC BY 4.0 data / MIT code), `CONTRIBUTING.md`,
+`CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, `.github/` (PR template, issue forms, CODEOWNERS,
+FUNDING, dependabot, workflows), `.editorconfig`, `.gitignore`, `.gitattributes`, `.ruby-version`,
+`marketing/.nvmrc`, `.env.example`, `docs/`.
+
+## Definition of done
+
+- [ ] Tests written first and passing (`ruby test/schema_test.rb`, `bin/rails test`)
+- [ ] `bin/rubocop` clean; `ruby bin/validate` OK if rules changed
+- [ ] README / `docs/` / `.env.example` updated if behaviour, config or commands changed
+- [ ] `CHANGELOG.md` `Unreleased` entry for user-facing changes
+- [ ] Atomic Conventional Commits, no secrets committed
+- [ ] CI green
+
+## Never
+
+- Commit secrets, `.env`, `config/master.key` or encryption keys
+- Force-push, or commit directly to `develop` / `main` (unless Rajan says "commit to main")
+- Introduce RSpec, or a gem into the dataset plane
+- Add server-side decryption of scans, a document cap, or plan-gated alerts
+- Write placeholder images, fake badges, or invented docs content
+- Start, stop or restart the app, servers, Docker or background processes unless asked
