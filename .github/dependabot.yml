@@ -1,3 +1,10 @@
+# Weekly, with minor and patch bumps grouped into one PR per ecosystem so the
+# queue stays reviewable. Majors still arrive one at a time: those are the ones
+# that need reading.
+#
+# There is no entry for the repository root on purpose. The dataset toolchain
+# (lib/, bin/, test/) uses the Ruby standard library only, and that constraint
+# is what lets a contributor fix a rule without installing anything.
 version: 2
 updates:
   - package-ecosystem: bundler
@@ -5,9 +12,24 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      bundler-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /marketing
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
