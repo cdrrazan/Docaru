@@ -7,6 +7,15 @@ Notable changes, newest first. Rule data corrections are not listed individually
 
 Everything so far. Nothing is released yet, and the dataset is entirely unverified.
 
+### Repository standards
+
+`docs/` now holds an architecture map, a reference for every environment variable the code reads, and
+a deployment guide covering Compose, backups and upgrades. The dataset library's public API carries
+YARD tags. CONTRIBUTING covers code as well as rules, the PR template has a checklist for code changes,
+bug reports and feature requests are issue forms, and CODEOWNERS and `.gitattributes` exist. CI now
+runs on pushes to `develop`, which is the base branch and was previously only checked at the PR.
+Dependabot watches the marketing site's npm tree and groups minor and patch updates.
+
 ### A shopfront, a typeface, and an image that had never been built
 
 **`marketing/`** — the static site at `docaru.com`, built with Astro and deployed to Cloudflare Pages,
