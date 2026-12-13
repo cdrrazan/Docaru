@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest something the application should do
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A missing country or document is a data request, not a feature — use
+        "A document is missing" for that.
+
+        Two things are out of scope by design: anything that needs the server to
+        read a scan (search inside documents, thumbnails, OCR on the server), and
+        anything that makes a self-hosted instance depend on a hosted service.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What were you trying to do, and what got in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like to happen
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do today instead
