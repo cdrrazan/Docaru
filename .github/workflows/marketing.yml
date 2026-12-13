@@ -5,7 +5,7 @@ name: Marketing site
 # as a blank shopfront — Pages reports its failures somewhere nobody is looking.
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
     paths: ["marketing/**", ".github/workflows/marketing.yml"]
   pull_request:
     paths: ["marketing/**", ".github/workflows/marketing.yml"]
